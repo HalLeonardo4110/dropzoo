@@ -6,7 +6,14 @@ It contains 25 species that live in ponds, lakes, bogs and ditches like those ar
 
 ## Running it
 
-It is plain HTML and JavaScript, with no install, no build step and no network calls.
+**Live site (GitHub Pages):**
+
+- Student app: <https://halleonardo4110.github.io/dropzoo/>
+- Teacher dashboard: <https://halleonardo4110.github.io/dropzoo/teacher.html>
+
+Open the teacher dashboard from the live site, so the class links it makes point to the live student app.
+
+It is plain HTML and JavaScript, with no install, no build step and no network calls. It also runs straight from the folder:
 
 - **One computer:** open `index.html` in Chrome, Edge, Firefox or Safari.
 - **A class set of Chromebooks:** put the `DropZoo` folder on any static web host your school allows (GitHub Pages, Netlify or a school web server) and share the address. Opening `index.html` from a Chromebook's Files app also works offline.
@@ -72,6 +79,8 @@ The tests run headless in JavaScriptCore, which ships with macOS. No Node or bro
 ```bash
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc tests/run.js
 ```
+
+To update the live site, commit and `git push` from this folder. GitHub Pages rebuilds in about a minute. Git signs in through the GitHub CLI in `LocalLab/tools/gh-2.108.0`, so pushes will fail if that folder is moved.
 
 Add a word after `--` to run only the matching tests, for example `-- "Stentor"`. The suite has 38 tests:
 
