@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drop Zoo — Teacher Dashboard</title>
+  <link rel="stylesheet" href="css/dropzoo.css">
+  <link rel="stylesheet" href="css/teacher.css">
+</head>
+<body class="teacher">
+  <header class="t-head">
+    <div class="logo">🫧 <span>Drop Zoo</span> <small>Teacher Dashboard</small></div>
+    <nav class="tabs" id="tTabs">
+      <button data-tab="setup" class="on">🏫 Class setup</button>
+      <button data-tab="grades">📥 Collect &amp; grade</button>
+      <button data-tab="guide">📋 Rubric &amp; guide</button>
+    </nav>
+    <a class="btn" href="index.html" target="_blank" rel="noopener">Open student app ↗</a>
+  </header>
+
+  <p class="t-privacy">🔒 Everything on this page stays in this browser. Student journal files are read here and never uploaded anywhere.</p>
+
+  <main id="tMain">
+    <!-- class setup -->
+    <section id="tab-setup" class="t-tab">
+      <div class="t-grid">
+        <div class="card">
+          <h2>1 · Your class</h2>
+          <label class="field">Class name students will see<input type="text" id="cName" maxlength="80" placeholder="Period 3 Life Science"></label>
+          <label class="field">Class code <span class="muted small">(goes on every journal file so you can spot files from other classes)</span>
+            <span class="row"><input type="text" id="cCode" maxlength="24"><button class="btn" id="newCode" type="button">New code</button></span></label>
+          <label class="field">Your name as students know it (optional)<input type="text" id="cTeacher" maxlength="40" placeholder="Mx. Rivera"></label>
+          <label class="field">Instructions shown on the turn-in page (optional)<textarea id="cInstr" maxlength="600" placeholder="Finish 2 missions by Friday. Download your journal file and upload it to the Google Classroom assignment."></textarea></label>
+        </div>
+        <div class="card">
+          <h2>2 · How students turn work in</h2>
+          <p class="small muted">Students always get a journal file (.dropzoo.json) and a printable report. You can add one or both of these buttons:</p>
+          <label class="field">Assignment or form link (must start with https://)<input type="url" id="cForm" maxlength="500" placeholder="https://classroom.google.com/… or a Google Form with a file upload"></label>
+          <label class="field">Email address for an “Email my teacher” button<input type="email" id="cEmail" maxlength="120" placeholder="leave blank to hide"></label>
+          <p class="small warn" id="emailWarn" hidden>⚠️ This address is written into the class link, so anyone with the link can read it. Use a school address.</p>
+          <h2>3 · Levels</h2>
+          <p class="small muted">XP needed for each level. Lower them for a short unit; raise them for a long one.</p>
+          <div id="xpBox" class="xpbox"></div>
+          <label class="row small"><input type="checkbox" id="cUnlock"> Open every level, tool and field-guide page right away (demos, advanced students)</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4 · Species in the tanks <span class="small muted" id="spCount"></span></h2>
+        <p class="small"><button class="btn sm" type="button" data-all="sp">All</button> <button class="btn sm" type="button" data-none="sp">None</button> <span class="muted">Fewer species makes a calmer tank for younger students. Missions still add the species they need.</span></p>
+        <div id="spBox" class="checkgrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>5 · Research missions <span class="small muted" id="msCount"></span></h2>
+        <p class="small"><button class="btn sm" type="button" data-all="ms">All</button> <button class="btn sm" type="button" data-none="ms">None</button> <span class="muted">Each mission recreates a published experiment and ends with a Claim–Evidence–Reasoning write-up.</span></p>
+        <div id="msBox" class="checklist"></div>
+      </div>
+
+      <div class="card linkcard">
+        <h2>6 · Share the class link</h2>
+        <button class="btn primary" id="makeLink" type="button">Make class link</button>
+        <div id="linkOut" hidden>
+          <textarea id="linkText" readonly rows="3"></textarea>
+          <div class="row"><button class="btn" id="copyLink" type="button">📋 Copy link</button><a class="btn" id="tryLink" target="_blank" rel="noopener">Try it as a student ↗</a><span class="small muted" id="copyMsg"></span></div>
+          <p class="small muted">Students open the link once and the class is remembered on that device. If students open Drop Zoo from a shared folder instead of a website, they can paste this link into ⚙️ Settings → “Class link”.</p>
+        </div>
+        <details class="small"><summary>Edit an older class link</summary>
+          <div class="row"><input type="text" id="oldLink" placeholder="Paste a Drop Zoo class link"><button class="btn" id="loadLink" type="button">Load</button></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- grading -->
+    <section id="tab-grades" class="t-tab" hidden>
+      <div class="card">
+        <h2>Collect journal files</h2>
+        <div id="drop" class="dropzone" tabindex="0">
+          <p><b>Drop .dropzoo.json files here</b> or <label class="linklike">choose files<input type="file" id="files" accept=".json,application/json" multiple hidden></label></p>
+          <p class="small muted">Download them from Google Classroom, a Form's response folder, or email. You can drop a whole batch at once; newer files from the same student replace older ones.</p>
+        </div>
+        <div class="row small" id="gbTools">
+          <label>Check files against class code <input type="text" id="gbCode" maxlength="24" style="width:9em"></label>
+          <button class="btn" id="csv" type="button">⬇️ Export CSV</button>
+          <button class="btn" id="clearGb" type="button">Clear gradebook</button>
+          <span class="muted" id="gbMsg"></span>
+        </div>
+      </div>
+      <div class="card"><div class="tablewrap tall"><table class="data gb" id="gb"></table></div><p class="small muted" id="gbEmpty">No journals yet.</p></div>
+      <div id="detail"></div>
+    </section>
+
+    <!-- guide -->
+    <section id="tab-guide" class="t-tab" hidden>
+      <div class="t-grid">
+        <div class="card">
+          <h2>CER rubric (used for scoring missions)</h2>
+          <table class="data rubric">
+            <tr><th></th><th>0 · Missing</th><th>1 · Beginning</th><th>2 · Developing</th><th>3 · Strong</th></tr>
+            <tr><th>Claim</th><td>No claim</td><td>Restates the question or is off-topic</td><td>Answers the question but is vague</td><td>Clear, specific answer to the question</td></tr>
+            <tr><th>Evidence</th><td>No evidence</td><td>Observations with no numbers</td><td>Some numbers from the data table</td><td>Relevant numbers, compared (before/after, this vs. that)</td></tr>
+            <tr><th>Reasoning</th><td>No reasoning</td><td>Repeats the evidence</td><td>Links evidence to the claim</td><td>Explains <i>why</i> using a science idea (signals, energy, survival)</td></tr>
+          </table>
+          <p class="small muted">Students see what the scientists found only after they submit, and are asked to compare. A thoughtful “my data disagreed because…” deserves full credit.</p>
+        </div>
+        <div class="card">
+          <h2>How students earn XP</h2>
+          <ul class="small">
+            <li><b>Spot a behavior</b> (click a ✨ sparkle): 15 XP the first time, then 2 XP up to 4 times.</li>
+            <li><b>Meet a species</b>: 5 XP. <b>Read a field-guide page</b>: 5 XP per level page.</li>
+            <li><b>Quiz question</b>: 10–25 XP the first time.</li>
+            <li><b>Journal note</b> of 15+ words: 10 XP (6 per day count).</li>
+            <li><b>Mission submitted</b>: 60–200 XP.</li>
+          </ul>
+          <h2>About the file check</h2>
+          <p class="small">Each journal file carries a checksum. If someone edits the file by hand (for example, to change their XP), the check fails and the row is flagged. It discourages casual editing; it is not a security system, so use it as a conversation starter.</p>
+          <h2>Honest science</h2>
+          <p class="small">Every behavior and number in the field guide carries a label: <span class="pill ev-documented">documented</span> (coded to match the cited study), <span class="pill ev-simplified">simplified</span> (real, but a simpler rule than the real cell), or <span class="pill ev-estimate">estimate</span>. The list of sources and known limits is in <code>docs/RESEARCH.md</code>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="js/refs.js"></script>
+  <script src="js/species.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/learning.js"></script>
+  <script src="js/teacher.js"></script>
+</body>
+</html>
